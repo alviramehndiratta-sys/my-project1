@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>PawNation — Adopt Pets</title>
+  <style>
+    body{font-family:Inter,Arial,sans-serif;margin:0;background:#0f172a;color:white;line-height:1.6}
+    header{background:#1e3a8a;position:sticky;top:0;padding:12px;display:flex;justify-content:space-between;align-items:center;z-index:50}
+    header a{color:white;text-decoration:none;margin:0 8px;font-weight:600;padding:8px 14px;border-radius:8px;transition:.3s;cursor:pointer}
+    header a:hover{background:#ffd166;color:#071132}
+    main{padding:24px;max-width:1100px;margin:auto}
+    h1,h2{color:#ffd166}
+    section{display:none;animation:fade .4s ease}
+    section.active{display:block}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin-top:18px}
+    .card{background:rgba(255,255,255,0.05);border-radius:12px;overflow:hidden;transition:.3s;cursor:pointer;display:flex;flex-direction:column}
+    .card:hover{transform:translateY(-6px);box-shadow:0 8px 20px rgba(0,0,0,0.4)}
+    .card img{width:100%;height:180px;object-fit:cover}
+    .card-body{padding:12px;flex:1;display:flex;flex-direction:column}
+    .card-body h3{margin:0;color:#ffd166}
+    .meta{font-size:13px;color:rgba(255,255,255,0.8)}
+    .btn{padding:8px 12px;border:none;border-radius:8px;font-weight:600;cursor:pointer}
+    .btn.adopt{background:linear-gradient(90deg,#ffd166,#f9a826);color:#071132;margin-top:auto}
+    footer{background:#1e3a8a;color:#fff;text-align:center;padding:14px;margin-top:40px}
+
+    /* MODAL FIX */
+    .modal-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.6);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:100
+    }
+
+    .modal{
+      background:#1e293b;
+      border-radius:12px;
+      padding:16px;
+      max-width:420px;
+      width:90%;
+      max-height:80vh;
+      overflow-y:auto;
+      color:white;
+    }
+
+    .modal img{
+      width:100%;
+      height:180px;
+      object-fit:cover;
+      border-radius:10px;
+      margin-bottom:10px;
+    }
+
+    .modal h3{margin:8px 0 4px}
+    .modal p{font-size:14px}
+
+    .close-btn{background:#ffd166;border:none;padding:6px 10px;border-radius:6px;font-weight:600;cursor:pointer}
+
+    @media(max-width:600px){header{flex-direction:column;gap:8px}}
+
+    @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  </style>
+</head>
+<body>
+
+<header>
+  <div><strong>PawNation</strong></div>
+  <nav>
+    <a onclick="showPage('home')">Home</a>
+    <a onclick="showPage('dogs')">Find a Dog</a>
+    <a onclick="showPage('cats')">Find a Cat</a>
+    <a onclick="showPage('about')">About Us</a>
+    <a onclick="showPage('contact')">Contact</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- HOME FIXED IMAGE -->
+  <section id="home" class="active">
+    <h1>Find Your Forever Friend — Adopt Today!</h1>
+    <p>We connect loving families with shelter dogs and cats across India. Browse our galleries to find your new best friend.</p>
+
+    <img 
+      src="https://images.unsplash.com/photo-1543852786-1cf6624b9987?auto=format&fit=crop&w=1200&q=60"
+      style="width:70%;max-width:700px;display:block;margin:20px auto;border-radius:12px"
+      alt="happy adopted dog"
+    />
+  </section>
+
+  <!-- DOGS -->
+  <section id="dogs">
+    <h2>Available Dogs</h2>
+    <div class="grid" id="dogGrid"></div>
+  </section>
+
+  <!-- CATS -->
+  <section id="cats">
+    <h2>Available Cats</h2>
+    <div class="grid" id="catGrid"></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <h2>About Us</h2>
+    <p>PawNation was founded in 2012 by a small group of animal lovers in Delhi who witnessed the growing number of stray animals in need of homes. What began as a weekend rescue effort soon grew into a nationwide initiative.</p>
+    <p>By 2014, we had partnered with shelters in Mumbai, Bengaluru, and Kolkata, creating one of India’s first unified online adoption platforms.</p>
+    <p>Over the years, PawNation has helped more than 15,000 dogs and cats find forever homes.</p>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <h2>Contact Us</h2>
+    <p>Email: hello@pawnation.org</p>
+    <p>Phone: +91-9876543210</p>
+  </section>
+
+</main>
+
+<footer>
+  Adopt. Love. Repeat. ©️ PawNation
+</footer>
+
+<div id="modalRoot"></div>
+
+<script>
+// Navigation
+function showPage(id){
+  document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ORIGINAL DATA (UNCHANGED)
+const dogs = [
+  {name:'Manya', age:'2 years', shelter:'Delhi Animal Shelter', location:'Delhi', img:'https://media.istockphoto.com/id/809869206/photo/toothless-chihuahua-with-tongue-sticking-out-with-head-room-for-type-memes-advertising.webp?a=1&b=1&s=612x612&w=0&k=20&c=_VCQ-qYLH3S9DDp6zMpze8RFsPEVqTizbyO57YTPZwM=', details:'Playful and loyal.'},
+  {name:'Moksh', age:'1 year', shelter:'Mumbai Paws', location:'Mumbai', img:'https://images.unsplash.com/photo-1630816819345-27799fc08704', details:'Calm and sweet.'},
+  {name:'Neha', age:'3 years', shelter:'Bengaluru Rescue', location:'Bengaluru', img:'https://images.unsplash.com/photo-1725544109131-cb48ba84cc12', details:'Energetic fetch buddy.'},
+  {name:'Tashi', age:'4 years', shelter:'Happy Tails Delhi', location:'Delhi', img:'https://images.unsplash.com/photo-1642994495179-7c195f8923c0', details:'Mellow and affectionate.'}
+];
+
+const cats = [
+  {name:'Alvira', age:'2 years', shelter:'Delhi Cat Rescue', location:'Delhi', img:'https://media.istockphoto.com/id/1659954520/photo/a-cat-with-a-blurred-mouth-while-yawning-a-symbol-of-a-carefree-holiday-of-a-slacker-blank.webp?a=1&b=1&s=612x612&w=0&k=20&c=vb_7BVI-OihbaWkYQ4YYmjDZAf2KO9Er0YZfiyRnoDE=', details:'Gentle and affectionate.'},
+  {name:'Kishan', age:'3 years', shelter:'Mumbai Cat Haven', location:'Mumbai', img:'https://plus.unsplash.com/premium_photo-1677545183884-421157b2da02', details:'Independent yet playful.'},
+  {name:'Sheshadri', age:'1 year', shelter:'Bengaluru Stray Care', location:'Bengaluru', img:'https://images.unsplash.com/photo-1674981959759-b6d2f9657f64', details:'Curious and active kitten.'},
+  {name:'Naveen', age:'2.5 years', shelter:'Chennai Feline Trust', location:'Chennai', img:'https://media.istockphoto.com/id/2187140126/photo/banker-cat-in-dark-glasses-and-black-tie-is-sitting-at-table-and-looking-at-tablet-euro-bills.webp?a=1&b=1&s=612x612&w=0&k=20&c=6jvkorVX_cFQX7eT9zT_jbnYFKedV4WIaXJlAa8zbBA=', details:'Playful and social.'}
+];
+
+// Rendering
+function renderCards(list,grid){
+  list.forEach(d=>{
+    const card=document.createElement('div');
+    card.className='card';
+    card.innerHTML=`
+      <img src="${d.img}" alt="${d.name}"/>
+      <div class="card-body">
+        <h3>${d.name}</h3>
+        <div class="meta">${d.age}</div>
+        <div class="meta">${d.shelter}, ${d.location}</div>
+        <button class="btn adopt" onclick='openModal(${JSON.stringify(JSON.stringify(d))})'>Adopt Me</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+renderCards(dogs,document.getElementById('dogGrid'));
+renderCards(cats,document.getElementById('catGrid'));
+
+// Modal
+const modalRoot=document.getElementById('modalRoot');
+
+function openModal(dataStr){
+  const d=JSON.parse(dataStr);
+  modalRoot.innerHTML=`
+    <div class='modal-backdrop' onclick='closeModal()'>
+      <div class='modal' onclick='event.stopPropagation()'>
+        <img src="${d.img}" alt="${d.name}"/>
+        <h3 style='color:#ffd166'>${d.name}</h3>
+        <div class='meta'>${d.age} • ${d.shelter}, ${d.location}</div>
+        <p>${d.details}</p>
+        <button class='close-btn' onclick='closeModal()'>Close</button>
+      </div>
+    </div>`;
+}
+
+function closeModal(){
+  modalRoot.innerHTML='';
+}
+</script>
+
+</body>
+</html>
